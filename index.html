@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
   <title>KukuDirect Market - Soko la Kuku na Mayai</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2315803d'/%3E%3Cpath d='M20 38c0-10 7-18 15-18 5 0 9 3 11 7l6-2-3 6c1 8-5 15-15 15H20z' fill='%23ffffff'/%3E%3Cpath d='M46 25l6-2-3 5z' fill='%23f59e0b'/%3E%3Ccircle cx='39' cy='27' r='2' fill='%230f172a'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -35,25 +36,27 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 0.9rem 5%;
+      padding: 0.85rem 4%;
       position: sticky;
       top: 0;
       z-index: 1000;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
       box-shadow: 0 2px 10px rgba(0,0,0,0.12);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       background: #ffffff;
       border-radius: 10px;
       display: flex;
@@ -64,7 +67,7 @@
     }
 
     .logo {
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: 800;
       line-height: 1.1;
     }
@@ -75,24 +78,24 @@
 
     .logo-sub {
       display: block;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 500;
       color: #dcfce7;
-      letter-spacing: 0.3px;
     }
 
     .nav-btns {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.4rem;
+      flex-wrap: wrap;
     }
 
     .nav-btn {
       background: rgba(255,255,255,0.15);
       color: #fff;
       border: 1px solid rgba(255,255,255,0.3);
-      padding: 0.45rem 0.85rem;
+      padding: 0.42rem 0.72rem;
       border-radius: 6px;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -106,26 +109,26 @@
     .hero {
       background: linear-gradient(135deg, #14532d, #166534);
       color: #fff;
-      padding: 2.3rem 1.2rem;
+      padding: 2rem 1.2rem;
       text-align: center;
     }
 
     .hero h1 {
-      font-size: 1.75rem;
-      margin-bottom: 0.5rem;
+      font-size: 1.65rem;
+      margin-bottom: 0.45rem;
     }
 
     .hero p {
       color: #dcfce7;
-      font-size: 0.95rem;
-      max-width: 600px;
+      font-size: 0.92rem;
+      max-width: 640px;
       margin: 0 auto;
     }
 
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 1.5rem 1rem;
+      padding: 1.4rem 1rem;
     }
 
     .filters {
@@ -136,7 +139,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 0.8rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.4rem;
     }
 
     .filters input,
@@ -145,14 +148,14 @@
       padding: 0.65rem;
       border: 1px solid var(--border);
       border-radius: 7px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       background: #fff;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 1.2rem;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 1.15rem;
     }
 
     .card {
@@ -167,57 +170,83 @@
     }
 
     .card-top {
-      padding: 1rem 1.1rem 0.6rem;
+      padding: 1rem 1.1rem 0.65rem;
     }
 
     .badges {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       margin-bottom: 0.6rem;
-      gap: 0.4rem;
+      gap: 0.5rem;
     }
 
     .badge-cat {
       background: #dcfce7;
       color: var(--primary-dark);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 0.2rem 0.6rem;
+      padding: 0.22rem 0.6rem;
       border-radius: 20px;
       white-space: nowrap;
     }
 
-    .badge-loc {
+    .location-box {
       font-size: 0.78rem;
-      color: var(--muted);
+      color: #1e293b;
       font-weight: 600;
       text-align: right;
+      line-height: 1.25;
+    }
+
+    .location-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
     }
 
     .card h3 {
-      font-size: 1.15rem;
-      margin-bottom: 0.3rem;
+      font-size: 1.12rem;
+      margin-bottom: 0.25rem;
     }
 
-    .price {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--primary);
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
       margin-bottom: 0.5rem;
     }
 
-    .desc {
-      font-size: 0.88rem;
+    .price {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .unit-label {
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .order-meta {
+      font-size: 0.75rem;
+      color: #047857;
+      font-weight: 600;
     }
 
     .seller-info {
       background: #f8fafc;
       padding: 0.7rem 1.1rem;
       border-top: 1px solid var(--border);
-      font-size: 0.83rem;
+      font-size: 0.82rem;
     }
 
     .seller-name {
@@ -226,13 +255,14 @@
       display: flex;
       align-items: center;
       gap: 0.35rem;
+      flex-wrap: wrap;
     }
 
     .verified {
       background: #2563eb;
       color: #fff;
       font-size: 0.68rem;
-      padding: 0.1rem 0.4rem;
+      padding: 0.1rem 0.42rem;
       border-radius: 4px;
     }
 
@@ -266,49 +296,71 @@
       padding: 0.65rem;
       border-radius: 7px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .panel {
       background: var(--card);
-      max-width: 620px;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 1.8rem;
+      padding: 1.7rem;
       border-radius: 12px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
 
     .panel h2 {
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
       color: var(--primary-dark);
     }
 
     .panel p {
       color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.2rem;
+      font-size: 0.88rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .privacy-note {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 1.1rem;
     }
 
     .form-group {
-      margin-bottom: 0.9rem;
+      margin-bottom: 0.88rem;
     }
 
     .form-group label {
       display: block;
       font-weight: 600;
-      font-size: 0.88rem;
-      margin-bottom: 0.3rem;
+      font-size: 0.86rem;
+      margin-bottom: 0.28rem;
     }
 
     .form-group input,
     .form-group select,
     .form-group textarea {
       width: 100%;
-      padding: 0.7rem;
+      padding: 0.68rem;
       border: 1px solid #cbd5e1;
       border-radius: 7px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       background: #fff;
+    }
+
+    .payment-split {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 0.55rem;
+    }
+
+    @media (max-width: 480px) {
+      .payment-split {
+        grid-template-columns: 1fr;
+      }
     }
 
     .btn-submit {
@@ -319,7 +371,7 @@
       padding: 0.8rem;
       border-radius: 8px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       cursor: pointer;
     }
 
@@ -366,7 +418,7 @@
       border: 1px solid #fcd34d;
       padding: 0.75rem;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       margin-bottom: 1rem;
     }
 
@@ -378,7 +430,7 @@
       text-align: center;
       padding: 2rem 1rem;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       margin-top: 2rem;
     }
   </style>
@@ -401,20 +453,21 @@
       </div>
     </div>
     <div class="nav-btns">
-      <button class="nav-btn active" id="tabSoko" onclick="badiliUkurasa('soko')">Soko (Nunua)</button>
+      <button class="nav-btn active" id="tabSoko" onclick="badiliUkurasa('soko')">Soko</button>
+      <button class="nav-btn" id="tabJiunge" onclick="badiliUkurasa('jiunge')">Jiunge (Mfugaji)</button>
       <button class="nav-btn" id="tabUza" onclick="badiliUkurasa('uza')">+ Weka Bidhaa</button>
     </div>
   </header>
 
   <section class="hero">
     <h1>Soko la Pamoja la Wafugaji na Wanunuzi</h1>
-    <p>Linganisha bei kutoka kwa wauzaji mbalimbali katika mikoa yote ya Tanzania, chagua aliye karibu nawe, na uweke oda moja kwa moja kwa muuzaji.</p>
+    <p>Linganisha bei kutoka kwa wauzaji mbalimbali katika mikoa yote ya Tanzania, chagua eneo lililo karibu nawe, na weka oda moja kwa moja WhatsApp.</p>
   </section>
 
   <!-- SEHEMU 1: SOKO -->
   <main id="ukurasaSoko" class="container">
     <div class="filters">
-      <input type="text" id="tafutaInput" placeholder="Tafuta kuku, mayai, au muuzaji..." oninput="onyeshaBidhaa()" />
+      <input type="text" id="tafutaInput" placeholder="Tafuta kuku, mayai, mkoa, au eneo..." oninput="onyeshaBidhaa()" />
 
       <select id="filterMkoa" onchange="onyeshaBidhaa()">
         <option value="">Mikoa Yote (31)</option>
@@ -434,11 +487,74 @@
     </div>
   </main>
 
-  <!-- SEHEMU 2: WEKA BIDHAA -->
+  <!-- SEHEMU 2: MFUGAJI KUJIUNGA (SIRI KATI YA MFUGAJI NA ADMIN) -->
+  <section id="ukurasaJiunge" class="container hidden">
+    <div class="panel">
+      <h2>Jiunge Kama Mfugaji / Muuzaji</h2>
+      <p>Jisajili ili kuingia kwenye mtandao wa wafugaji wa KukuDirect na kupata uthibitisho wa biashara yako.</p>
+
+      <div class="privacy-note">
+        <strong>Siri ya Taarifa Zako:</strong> Taarifa za usajili unaotuma hapa hazionekani hadharani kwa wanunuzi—zinabaki kati yako na msimamizi (Admin) wa KukuDirect pekee kwa ajili ya uhakiki.
+      </div>
+
+      <div class="form-group">
+        <label>Jina Kamili la Mfugaji</label>
+        <input type="text" id="jiungeJina" placeholder="Mfano: Juma Hassan" />
+      </div>
+
+      <div class="form-group">
+        <label>Jina la Shamba / Biashara</label>
+        <input type="text" id="jiungeShamba" placeholder="Mfano: Mloganzila Agro Poultry" />
+      </div>
+
+      <div class="form-group">
+        <label>Namba ya Simu / WhatsApp</label>
+        <input type="tel" id="jiungeSimu" placeholder="Mfano: 0712345678 au 255712345678" />
+      </div>
+
+      <div class="form-group">
+        <label>Mkoa</label>
+        <select id="jiungeMkoa"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Wilaya / Kata / Eneo Halisi</label>
+        <input type="text" id="jiungeEneo" placeholder="Mfano: Ubungo / Kibamba Chama" />
+      </div>
+
+      <div class="form-group">
+        <label>Njia ya Malipo (Chagua Mtandao / Benki + Namba)</label>
+        <div class="payment-split">
+          <select id="jiungeMtandao"></select>
+          <input type="text" id="jiungeMalipo" placeholder="Lipa / Namba / Akaunti" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Bidhaa Unazozalisha / Kuuza</label>
+        <select id="jiungeAina">
+          <option value="Kuku wa Nyama">Kuku wa Nyama (Broiler)</option>
+          <option value="Kuku wa Kienyeji">Kuku wa Kienyeji</option>
+          <option value="Mayai">Mayai</option>
+          <option value="Vifaranga">Vifaranga</option>
+          <option value="Mchanganyiko">Mchanganyiko wa Bidhaa za Kuku</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Maelezo Fupi ya Uzalishaji Wako</label>
+        <textarea id="jiungeMaelezo" rows="2" placeholder="Mfano: Ninazalisha broiler 500 kila mwezi na ninahitaji baji ya Verified."></textarea>
+      </div>
+
+      <button class="btn-submit" id="btnJiunge" onclick="tumaOmbiMfugaji()">Tuma Ombi la Kujiunga (Siri)</button>
+    </div>
+  </section>
+
+  <!-- SEHEMU 3: WEKA BIDHAA -->
   <section id="ukurasaUza" class="container hidden">
     <div class="panel">
       <h2>Tangaza Bidhaa Yako Sokoni</h2>
-      <p>Jaza taarifa zako za biashara ili wanunuzi waweze kukuona na kukutumia oda moja kwa moja.</p>
+      <p>Jaza taarifa za bidhaa ili wanunuzi waweze kuona eneo lako vizuri na kukutumia oda moja kwa moja.</p>
 
       <div class="form-group">
         <label>Jina la Biashara / Shamba</label>
@@ -451,18 +567,21 @@
       </div>
 
       <div class="form-group">
-        <label>Eneo Halisi (Wilaya / Kata)</label>
-        <input type="text" id="muuzajiEneo" placeholder="Mfano: Gongo la Mboto / Kibamba" />
+        <label>Eneo Halisi (Wilaya / Kata / Mtaa)</label>
+        <input type="text" id="muuzajiEneo" placeholder="Mfano: Gongo la Mboto, karibu na soko" />
       </div>
 
       <div class="form-group">
-        <label>Namba ya WhatsApp (Anza na 255...)</label>
-        <input type="tel" id="muuzajiSimu" placeholder="Mfano: 255712345678" />
+        <label>Namba ya WhatsApp</label>
+        <input type="tel" id="muuzajiSimu" placeholder="Mfano: 0712345678 au 255712345678" />
       </div>
 
       <div class="form-group">
-        <label>Lipa Namba / Namba ya Malipo</label>
-        <input type="text" id="muuzajiMalipo" placeholder="Mfano: Airtel Money Lipa: 5432100" />
+        <label>Njia ya Malipo (Chagua Mtandao / Benki + Namba)</label>
+        <div class="payment-split">
+          <select id="muuzajiMtandao"></select>
+          <input type="text" id="muuzajiMalipo" placeholder="Lipa / Namba / Akaunti" />
+        </div>
       </div>
 
       <div class="form-group">
@@ -481,13 +600,24 @@
       </div>
 
       <div class="form-group">
-        <label>Bei kwa Kimoja / Trei (TZS)</label>
+        <label>Kipimo cha Bei</label>
+        <select id="bidhaaKipimo">
+          <option value="Kwa Kuku 1">Kwa Kuku 1</option>
+          <option value="Kwa Trei (Mayai 30)">Kwa Trei (Mayai 30)</option>
+          <option value="Kwa Kilo (kg)">Kwa Kilo (kg)</option>
+          <option value="Kwa Kifaranga 1">Kwa Kifaranga 1</option>
+          <option value="Kwa Kimoja">Kwa Kimoja</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Bei (TZS)</label>
         <input type="number" id="bidhaaBei" placeholder="Mfano: 8500" />
       </div>
 
       <div class="form-group">
-        <label>Maelezo Fupi (Idadi iliyopo, masharti ya jumla, n.k.)</label>
-        <textarea id="bidhaaMaelezo" rows="2" placeholder="Mfano: Wapo kuku 200. Tunafanya delivery kwa oda kuanzia kuku 5."></textarea>
+        <label>Maelezo Fupi (Idadi iliyopo, masharti ya jumla, delivery)</label>
+        <textarea id="bidhaaMaelezo" rows="2" placeholder="Mfano: Wapo kuku 200. Tunafanya delivery kuanzia kuku 5."></textarea>
       </div>
 
       <button class="btn-submit" id="btnChapisha" onclick="ongezaBidhaa()">Chapisha Bidhaa Sokoni</button>
@@ -509,7 +639,7 @@
       </div>
 
       <div class="form-group">
-        <label>Idadi Unayohitaji</label>
+        <label id="labelOdaIdadi">Idadi Unayohitaji</label>
         <input type="number" id="odaIdadi" value="1" min="1" oninput="sasishaJumlaModal()" />
       </div>
 
@@ -543,44 +673,156 @@
       "Mjini Magharibi", "Kaskazini Unguja", "Kusini Unguja"
     ];
 
+    const njiaZaMalipo = [
+      { group: "Mitandao ya Simu (Mobile Money)", items: [
+        "M-Pesa (Lipa / Simu)",
+        "Airtel Money (Lipa / Simu)",
+        "Mixx by Yas (Lipa / Simu)",
+        "HaloPesa (Lipa / Simu)",
+        "AzamPesa"
+      ]},
+      { group: "Benki (Banks)", items: [
+        "CRDB Bank",
+        "NMB Bank",
+        "NBC Bank",
+        "Equity Bank",
+        "KCB Bank",
+        "Stanbic Bank",
+        "Absa Bank",
+        "Standard Chartered",
+        "Exim Bank",
+        "DTB",
+        "I&M Bank",
+        "PBZ Bank",
+        "Benki Nyingine"
+      ]}
+    ];
+
     let orodhaYote = [];
     let bidhaaIliyochaguliwa = null;
 
+    function safishaSimuTZ(rawPhone) {
+      let digits = (rawPhone || "").replace(/[^0-9]/g, "");
+      if (digits.startsWith("0")) {
+        digits = "255" + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function unganishaNjiaYaMalipo(mtandao, namba) {
+      const cleanNumber = (namba || "").trim();
+      if (!cleanNumber) return mtandao;
+      return `${mtandao}: ${cleanNumber}`;
+    }
+
     function jazaMikoa() {
-      const filterMkoa = document.getElementById("filterMkoa");
-      const muuzajiMkoa = document.getElementById("muuzajiMkoa");
+      const selects = ["filterMkoa", "jiungeMkoa", "muuzajiMkoa"];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        mikoaTanzania.forEach(mkoa => {
+          const opt = document.createElement("option");
+          opt.value = mkoa;
+          opt.textContent = mkoa;
+          el.appendChild(opt);
+        });
+      });
+    }
 
-      mikoaTanzania.forEach(mkoa => {
-        const optFilter = document.createElement("option");
-        optFilter.value = mkoa;
-        optFilter.textContent = mkoa;
-        filterMkoa.appendChild(optFilter);
-
-        const optMuuzaji = document.createElement("option");
-        optMuuzaji.value = mkoa;
-        optMuuzaji.textContent = mkoa;
-        muuzajiMkoa.appendChild(optMuuzaji);
+    function jazaNjiaZaMalipo() {
+      const selects = ["jiungeMtandao", "muuzajiMtandao"];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        njiaZaMalipo.forEach(kundi => {
+          const groupEl = document.createElement("optgroup");
+          groupEl.label = kundi.group;
+          kundi.items.forEach(njia => {
+            const opt = document.createElement("option");
+            opt.value = njia;
+            opt.textContent = njia;
+            groupEl.appendChild(opt);
+          });
+          el.appendChild(groupEl);
+        });
       });
     }
 
     function badiliUkurasa(ukurasa) {
-      const soko = document.getElementById("ukurasaSoko");
-      const uza = document.getElementById("ukurasaUza");
-      const tabSoko = document.getElementById("tabSoko");
-      const tabUza = document.getElementById("tabUza");
+      const sections = {
+        soko: document.getElementById("ukurasaSoko"),
+        jiunge: document.getElementById("ukurasaJiunge"),
+        uza: document.getElementById("ukurasaUza")
+      };
+      const tabs = {
+        soko: document.getElementById("tabSoko"),
+        jiunge: document.getElementById("tabJiunge"),
+        uza: document.getElementById("tabUza")
+      };
+
+      Object.keys(sections).forEach(key => {
+        if (key === ukurasa) {
+          sections[key].classList.remove("hidden");
+          tabs[key].classList.add("active");
+        } else {
+          sections[key].classList.add("hidden");
+          tabs[key].classList.remove("active");
+        }
+      });
 
       if (ukurasa === "soko") {
-        soko.classList.remove("hidden");
-        uza.classList.add("hidden");
-        tabSoko.classList.add("active");
-        tabUza.classList.remove("active");
         pakiaBidhaaKutokaDB();
-      } else {
-        soko.classList.add("hidden");
-        uza.classList.remove("hidden");
-        tabSoko.classList.remove("active");
-        tabUza.classList.add("active");
       }
+    }
+
+    async function tumaOmbiMfugaji() {
+      const btn = document.getElementById("btnJiunge");
+      const jina_mfugaji = document.getElementById("jiungeJina").value.trim();
+      const jina_shamba = document.getElementById("jiungeShamba").value.trim();
+      const simu = safishaSimuTZ(document.getElementById("jiungeSimu").value);
+      const mkoa = document.getElementById("jiungeMkoa").value;
+      const eneo = document.getElementById("jiungeEneo").value.trim();
+      const mtandao = document.getElementById("jiungeMtandao").value;
+      const nambaMalipo = document.getElementById("jiungeMalipo").value.trim();
+      const malipo = unganishaNjiaYaMalipo(mtandao, nambaMalipo);
+      const aina_bidhaa = document.getElementById("jiungeAina").value;
+      const maelezo = document.getElementById("jiungeMaelezo").value.trim();
+
+      if (!jina_mfugaji || !simu || !eneo || !nambaMalipo) {
+        alert("Tafadhali jaza jina lako, namba ya simu, eneo lako, na namba ya malipo.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Inatuma ombi...";
+
+      const { error } = await db.from("farmer_applications").insert([
+        {
+          jina_mfugaji,
+          jina_shamba: jina_shamba || null,
+          simu,
+          mkoa,
+          eneo,
+          malipo,
+          aina_bidhaa,
+          maelezo: maelezo || null,
+          status: "pending"
+        }
+      ]);
+
+      btn.disabled = false;
+      btn.innerText = "Tuma Ombi la Kujiunga (Siri)";
+
+      if (error) {
+        alert("Imeshindikana kutuma ombi: " + error.message);
+        return;
+      }
+
+      alert("Asante! Ombi lako limepokelewa kwa siri na litakaguliwa na msimamizi (Admin).");
+      ["jiungeJina", "jiungeShamba", "jiungeSimu", "jiungeEneo", "jiungeMalipo", "jiungeMaelezo"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      badiliUkurasa("soko");
     }
 
     async function pakiaBidhaaKutokaDB() {
@@ -621,32 +863,43 @@
         return;
       }
 
-      kontena.innerHTML = zilizochujwa.map(item => `
-        <div class="card">
-          <div class="card-top">
-            <div class="badges">
-              <span class="badge-cat">${item.aina}</span>
-              <span class="badge-loc">${item.mkoa} • ${item.eneo}</span>
-            </div>
-            <h3>${item.kichwa}</h3>
-            <div class="price">TZS ${Number(item.bei).toLocaleString()}</div>
-            <p class="desc">${item.maelezo || ""}</p>
-          </div>
-          <div>
-            <div class="seller-info">
-              <div class="seller-name">
-                ${item.muuzaji}
-                ${item.verified ? '<span class="verified">Verified</span>' : ''}
+      kontena.innerHTML = zilizochujwa.map(item => {
+        const odaIdadi = Number(item.order_count || 0);
+        const kipimoText = item.kipimo || "Kwa Kimoja";
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div class="badges">
+                <span class="badge-cat">${item.aina}</span>
+                <div class="location-box">
+                  ${item.mkoa}
+                  <span class="location-sub">${item.eneo}</span>
+                </div>
               </div>
-              <div style="color:#64748b; margin-top:2px;">Malipo: ${item.malipo || "Wasiliana na muuzaji"}</div>
+              <h3>${item.kichwa}</h3>
+              <div class="price-row">
+                <div class="price">TZS ${Number(item.bei).toLocaleString()}</div>
+                <span class="unit-label">(${kipimoText})</span>
+              </div>
+              <p class="desc">${item.maelezo || ""}</p>
+              ${odaIdadi > 0 ? `<div class="order-meta">Oda zilizowekwa: ${odaIdadi}</div>` : ""}
             </div>
-            <div class="card-actions">
-              <button class="btn-buy" onclick="funguaModal(${item.id})">Weka Oda</button>
-              <a class="btn-call" href="tel:+${item.simu}">Piga</a>
+            <div>
+              <div class="seller-info">
+                <div class="seller-name">
+                  ${item.muuzaji}
+                  ${item.verified ? '<span class="verified">Verified</span>' : ''}
+                </div>
+                <div style="color:#64748b; margin-top:2px;">Malipo: ${item.malipo || "Wasiliana na muuzaji"}</div>
+              </div>
+              <div class="card-actions">
+                <button class="btn-buy" onclick="funguaModal(${item.id})">Weka Oda</button>
+                <a class="btn-call" href="tel:+${item.simu}">Piga</a>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     async function ongezaBidhaa() {
@@ -654,15 +907,18 @@
       const muuzaji = document.getElementById("muuzajiJina").value.trim();
       const mkoa = document.getElementById("muuzajiMkoa").value;
       const eneo = document.getElementById("muuzajiEneo").value.trim();
-      const simu = document.getElementById("muuzajiSimu").value.trim().replace(/[^0-9]/g, "");
-      const malipo = document.getElementById("muuzajiMalipo").value.trim();
+      const simu = safishaSimuTZ(document.getElementById("muuzajiSimu").value);
+      const mtandao = document.getElementById("muuzajiMtandao").value;
+      const nambaMalipo = document.getElementById("muuzajiMalipo").value.trim();
+      const malipo = unganishaNjiaYaMalipo(mtandao, nambaMalipo);
       const aina = document.getElementById("bidhaaAina").value;
       const kichwa = document.getElementById("bidhaaKichwa").value.trim();
+      const kipimo = document.getElementById("bidhaaKipimo").value;
       const bei = parseInt(document.getElementById("bidhaaBei").value);
       const maelezo = document.getElementById("bidhaaMaelezo").value.trim();
 
-      if (!muuzaji || !eneo || !simu || !kichwa || !bei) {
-        alert("Tafadhali jaza taarifa zote muhimu za muuzaji na bidhaa.");
+      if (!muuzaji || !eneo || !simu || !kichwa || !bei || !nambaMalipo) {
+        alert("Tafadhali jaza taarifa zote muhimu za muuzaji, namba ya malipo, na bidhaa.");
         return;
       }
 
@@ -673,14 +929,16 @@
         {
           aina,
           kichwa,
+          kipimo,
           bei,
           maelezo: maelezo || "Bidhaa bora inapatikana sasa.",
           muuzaji,
           mkoa,
           eneo,
           simu,
-          malipo: malipo || "Lipa kwa simu / Cash",
-          verified: false
+          malipo,
+          verified: false,
+          order_count: 0
         }
       ]);
 
@@ -702,9 +960,11 @@
 
       document.getElementById("modalBidhaaJina").innerText = bidhaaIliyochaguliwa.kichwa;
       document.getElementById("modalMuuzajiInfo").innerText =
-        `Muuzaji: ${bidhaaIliyochaguliwa.muuzaji} (${bidhaaIliyochaguliwa.eneo}, ${bidhaaIliyochaguliwa.mkoa})`;
+        `Muuzaji: ${bidhaaIliyochaguliwa.muuzaji} • Eneo: ${bidhaaIliyochaguliwa.mkoa} — ${bidhaaIliyochaguliwa.eneo}`;
       document.getElementById("modalMalipoInfo").innerHTML =
         `<strong>Njia ya Malipo ya Muuzaji:</strong> ${bidhaaIliyochaguliwa.malipo || "Wasiliana na muuzaji"}`;
+      document.getElementById("labelOdaIdadi").innerText =
+        `Idadi Unayohitaji (${bidhaaIliyochaguliwa.kipimo || "Kwa Kimoja"})`;
       document.getElementById("odaIdadi").value = 1;
       sasishaJumlaModal();
       document.getElementById("odaModal").style.display = "flex";
@@ -721,7 +981,7 @@
       document.getElementById("modalJumla").innerText = `Jumla: TZS ${jumla.toLocaleString()}`;
     }
 
-    function tumaOdaKwaMuuzaji() {
+    async function tumaOdaKwaMuuzaji() {
       const mnunuzi = document.getElementById("mnunuziJina").value.trim();
       const idadi = parseInt(document.getElementById("odaIdadi").value) || 1;
       const mahali = document.getElementById("odaMahali").value.trim();
@@ -731,23 +991,48 @@
         return;
       }
 
-      const jumla = (bidhaaIliyochaguliwa.bei * idadi).toLocaleString();
+      const jumlaNamba = bidhaaIliyochaguliwa.bei * idadi;
+      const jumla = jumlaNamba.toLocaleString();
+      const kipimoText = bidhaaIliyochaguliwa.kipimo || "Kwa Kimoja";
+      const simuSafisha = safishaSimuTZ(bidhaaIliyochaguliwa.simu);
+
+      await db.from("orders").insert([
+        {
+          product_id: bidhaaIliyochaguliwa.id,
+          bidhaa_kichwa: bidhaaIliyochaguliwa.kichwa,
+          muuzaji: bidhaaIliyochaguliwa.muuzaji,
+          mnunuzi_jina: mnunuzi,
+          idadi,
+          jumla_tzs: jumlaNamba,
+          mahali
+        }
+      ]);
+
+      const mpyaOrderCount = Number(bidhaaIliyochaguliwa.order_count || 0) + 1;
+      await db
+        .from("products")
+        .update({ order_count: mpyaOrderCount })
+        .eq("id", bidhaaIliyochaguliwa.id);
+
       const ujumbe =
         `Habari *${bidhaaIliyochaguliwa.muuzaji}*,\n` +
         `Nimeona bidhaa yako kwenye *KukuDirect*:\n\n` +
         `*Bidhaa:* ${bidhaaIliyochaguliwa.kichwa}\n` +
-        `*Idadi:* ${idadi}\n` +
+        `*Eneo la Muuzaji:* ${bidhaaIliyochaguliwa.mkoa} — ${bidhaaIliyochaguliwa.eneo}\n` +
+        `*Idadi:* ${idadi} (${kipimoText})\n` +
         `*Jumla:* TZS ${jumla}\n` +
         `*Mnunuzi:* ${mnunuzi}\n` +
         `*Eneo langu:* ${mahali}\n\n` +
         `Naomba uthibitisho wa upatikanaji.`;
 
-      const url = `https://wa.me/${bidhaaIliyochaguliwa.simu}?text=${encodeURIComponent(ujumbe)}`;
+      const url = `https://wa.me/${simuSafisha}?text=${encodeURIComponent(ujumbe)}`;
       window.open(url, "_blank");
       fungaModal();
+      pakiaBidhaaKutokaDB();
     }
 
     jazaMikoa();
+    jazaNjiaZaMalipo();
     pakiaBidhaaKutokaDB();
   </script>
 
