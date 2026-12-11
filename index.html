@@ -523,10 +523,10 @@
       </div>
 
       <div class="form-group">
-        <label>Njia ya Malipo (Chagua Mtandao / Benki + Namba)</label>
+        <label>Chagua Mtandao / Benki ya Malipo na Namba</label>
         <div class="payment-split">
           <select id="jiungeMtandao"></select>
-          <input type="text" id="jiungeMalipo" placeholder="Lipa / Namba / Akaunti" />
+          <input type="text" id="jiungeMalipo" placeholder="Namba ya Lipa / Simu / Akaunti" />
         </div>
       </div>
 
@@ -577,10 +577,10 @@
       </div>
 
       <div class="form-group">
-        <label>Njia ya Malipo (Chagua Mtandao / Benki + Namba)</label>
+        <label>Chagua Mtandao / Benki Unayotumia na Namba ya Malipo</label>
         <div class="payment-split">
           <select id="muuzajiMtandao"></select>
-          <input type="text" id="muuzajiMalipo" placeholder="Lipa / Namba / Akaunti" />
+          <input type="text" id="muuzajiMalipo" placeholder="Namba ya Lipa / Simu / Akaunti" />
         </div>
       </div>
 
@@ -734,6 +734,12 @@
       selects.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "-- Chagua Mtandao au Benki --";
+        el.appendChild(defaultOpt);
+
         njiaZaMalipo.forEach(kundi => {
           const groupEl = document.createElement("optgroup");
           groupEl.label = kundi.group;
@@ -788,8 +794,8 @@
       const aina_bidhaa = document.getElementById("jiungeAina").value;
       const maelezo = document.getElementById("jiungeMaelezo").value.trim();
 
-      if (!jina_mfugaji || !simu || !eneo || !nambaMalipo) {
-        alert("Tafadhali jaza jina lako, namba ya simu, eneo lako, na namba ya malipo.");
+      if (!jina_mfugaji || !simu || !eneo || !mtandao || !nambaMalipo) {
+        alert("Tafadhali jaza jina lako, namba ya simu, eneo lako, chagua mtandao/benki, na weka namba ya malipo.");
         return;
       }
 
@@ -822,6 +828,7 @@
       ["jiungeJina", "jiungeShamba", "jiungeSimu", "jiungeEneo", "jiungeMalipo", "jiungeMaelezo"].forEach(id => {
         document.getElementById(id).value = "";
       });
+      document.getElementById("jiungeMtandao").value = "";
       badiliUkurasa("soko");
     }
 
@@ -917,8 +924,8 @@
       const bei = parseInt(document.getElementById("bidhaaBei").value);
       const maelezo = document.getElementById("bidhaaMaelezo").value.trim();
 
-      if (!muuzaji || !eneo || !simu || !kichwa || !bei || !nambaMalipo) {
-        alert("Tafadhali jaza taarifa zote muhimu za muuzaji, namba ya malipo, na bidhaa.");
+      if (!muuzaji || !eneo || !simu || !kichwa || !bei || !mtandao || !nambaMalipo) {
+        alert("Tafadhali jaza taarifa zote muhimu, chagua mtandao/benki, na weka namba ya malipo.");
         return;
       }
 
