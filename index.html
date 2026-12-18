@@ -88,7 +88,7 @@
   </header>
 
   <main>
-    <!-- SKRINI YA MWANZO (BILA OVERLAY INAYOGANDA) -->
+    <!-- SKRINI YA MWANZO -->
     <section id="tab-gate">
       <div class="card">
         <div class="badge" style="margin-bottom:8px;">KukuDirect</div>
@@ -97,12 +97,12 @@
 
         <button type="button" class="role-choice" onclick="selectRole('buyer')">
           <strong>Mnunuzi (Mteja)</strong>
-          <div class="muted">Nunua kuku (Broiler / Chotara) na fuatilia oda yako.</div>
+          <div class="muted">Nunua kuku (Broiler / Chotara) na fuatilia oda zako tu.</div>
         </button>
 
         <button type="button" class="role-choice" onclick="selectRole('seller')">
           <strong>Muuzaji (Mfugaji)</strong>
-          <div class="muted">Jisajili, weka bei na stoo, na pokea/kubali oda.</div>
+          <div class="muted">Jisajili, weka bei na stoo, na pokea/kubali oda zako tu.</div>
         </button>
       </div>
     </section>
@@ -200,13 +200,30 @@
       </div>
     </section>
 
-    <!-- ODA -->
+    <!-- ODA (ZINACHUJWA KWA MWENYE ODA TU) -->
     <section id="tab-orders" class="hidden">
       <div class="card">
         <div class="row">
-          <h3 style="margin:0;">Oda Zilizopo</h3>
+          <h3 style="margin:0;" id="ordersTitle">Oda Zangu</h3>
           <button class="btn-light" type="button" onclick="loadOrders()">Refresh</button>
         </div>
+
+        <div id="buyerFilterBox" style="margin-top:10px;">
+          <label>Namba yako ya simu (kuona oda zako tu)</label>
+          <div class="row">
+            <input id="filterBuyerPhone" placeholder="07..." style="flex:1;" />
+            <button class="btn-light" type="button" onclick="saveFilterIdentity()">Tafuta</button>
+          </div>
+        </div>
+
+        <div id="sellerFilterBox" class="hidden" style="margin-top:10px;">
+          <label>Namba yako ya simu ya muuzaji (kuona oda zako tu)</label>
+          <div class="row">
+            <input id="filterSellerPhone" placeholder="07..." style="flex:1;" />
+            <button class="btn-light" type="button" onclick="saveFilterIdentity()">Tafuta</button>
+          </div>
+        </div>
+
         <div id="ordersList"></div>
       </div>
     </section>
@@ -299,6 +316,8 @@
     const SUPABASE_URL = "https://axcstbngmknmqqsstmfz.supabase.co";
     const SUPABASE_KEY = "sb_publishable_bo9nG5gaQi1OBNc4xLjoLg_d679OKft";
     const ADMIN_PIN = "2026";
+    const BUYER_PHONE_KEY = "kukudirect_buyer_phone";
+    const SELLER_PHONE_KEY = "kukudirect_seller_phone";
 
     let birdType = "Broiler";
     let buyerLat = null;
@@ -307,6 +326,18 @@
     let adminTapCount = 0;
     let adminTapTimer = null;
     let currentRole = null;
+
+    function phoneVariants(phone) {
+      const digits = (phone || "").replace(/\D/g, "");
+      if (!digits) return [];
+      const set = new Set([digits]);
+      if (digits.startsWith("255") && digits.length >= 12) {
+        set.add("0" + digits.slice(3));
+      } else if (digits.startsWith("0") && digits.length >= 10) {
+        set.add("255" + digits.slice(1));
+      }
+      return Array.from(set);
+    }
 
     async function sb(path, options = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -345,11 +376,44 @@
         btnHome.classList.add("hidden");
         btnSeller.classList.remove("hidden");
         document.getElementById("roleBadge").textContent = "Muuzaji";
+        document.getElementById("ordersTitle").textContent = "Oda Zangu (Muuzaji)";
+        document.getElementById("buyerFilterBox").classList.add("hidden");
+        document.getElementById("sellerFilterBox").classList.remove("hidden");
       } else {
         btnSeller.classList.add("hidden");
         btnHome.classList.remove("hidden");
         document.getElementById("roleBadge").textContent = "Mnunuzi";
+        document.getElementById("ordersTitle").textContent = "Oda Zangu (Mnunuzi)";
+        document.getElementById("sellerFilterBox").classList.add("hidden");
+        document.getElementById("buyerFilterBox").classList.remove("hidden");
       }
+      syncFilterInputs();
+    }
+
+    function syncFilterInputs() {
+      try {
+        const bp = localStorage.getItem(BUYER_PHONE_KEY) || "";
+        const sp = localStorage.getItem(SELLER_PHONE_KEY) || "";
+        if (bp && !document.getElementById("filterBuyerPhone").value) {
+          document.getElementById("filterBuyerPhone").value = bp;
+        }
+        if (sp && !document.getElementById("filterSellerPhone").value) {
+          document.getElementById("filterSellerPhone").value = sp;
+        }
+      } catch (_) {}
+    }
+
+    function saveFilterIdentity() {
+      try {
+        if (currentRole === "seller") {
+          const val = document.getElementById("filterSellerPhone").value.trim();
+          localStorage.setItem(SELLER_PHONE_KEY, val);
+        } else {
+          const val = document.getElementById("filterBuyerPhone").value.trim();
+          localStorage.setItem(BUYER_PHONE_KEY, val);
+        }
+      } catch (_) {}
+      loadOrders();
     }
 
     function selectRole(role) {
@@ -483,6 +547,11 @@
           })
         });
 
+        if (buyerPhone) {
+          try { localStorage.setItem(BUYER_PHONE_KEY, buyerPhone); } catch (_) {}
+          document.getElementById("filterBuyerPhone").value = buyerPhone;
+        }
+
         fb.textContent = `Oda ${orderId} imetumwa kwa ${chosen.name} · TZS ${totalAmount.toLocaleString()}.`;
       } catch (e) {
         fb.textContent = "Hitilafu: " + e.message;
@@ -494,6 +563,7 @@
       fb.classList.remove("hidden");
       try {
         const stock = parseInt(document.getElementById("sStock").value, 10) || 0;
+        const phone = document.getElementById("sPhone").value.trim();
         const id = "SLR-" + Date.now();
         await sb("sellers", {
           method: "POST",
@@ -504,12 +574,16 @@
             stock, remaining_stock: stock, active_orders: 0,
             broiler_price: parseInt(document.getElementById("sBroilerPrice").value, 10) || 9000,
             chotara_price: parseInt(document.getElementById("sChotaraPrice").value, 10) || 14000,
-            phone: document.getElementById("sPhone").value.trim(),
+            phone,
             pay_method: document.getElementById("sPayMethod").value,
             pay_number: document.getElementById("sPayNumber").value.trim(),
             status: "pending"
           }])
         });
+        if (phone) {
+          try { localStorage.setItem(SELLER_PHONE_KEY, phone); } catch (_) {}
+          document.getElementById("filterSellerPhone").value = phone;
+        }
         fb.textContent = `Usajili umetumwa (${id}).`;
       } catch (e) {
         fb.textContent = "Hitilafu: " + e.message;
@@ -534,23 +608,53 @@
       const box = document.getElementById("ordersList");
       box.innerHTML = "<div class='muted'>Inapakia...</div>";
       try {
-        const [orders, sellers] = await Promise.all([
-          sb("orders?select=*&order=created_at.desc"),
-          sb("sellers?select=id,phone")
-        ]);
-        const phoneById = Object.fromEntries((sellers || []).map(s => [s.id, s.phone]));
-        if (!orders.length) return (box.innerHTML = "<div class='muted'>Hakuna oda bado.</div>");
+        let orders = [];
+        let sellerPhone = "";
+
+        if (currentRole === "seller") {
+          const rawPhone = document.getElementById("filterSellerPhone").value.trim();
+          const variants = phoneVariants(rawPhone);
+          if (!variants.length) {
+            box.innerHTML = "<div class='msg'>Weka namba yako ya simu ya muuzaji juu kisha bonyeza <strong>Tafuta</strong> ili kuona oda zako tu.</div>";
+            return;
+          }
+          const inList = variants.map(v => `"${v}"`).join(",");
+          const matchedSellers = await sb(`sellers?select=id,phone&phone=in.(${encodeURIComponent(inList)})`);
+          const sellerIds = (matchedSellers || []).map(s => s.id);
+          sellerPhone = (matchedSellers && matchedSellers[0] && matchedSellers[0].phone) || rawPhone;
+          if (!sellerIds.length) {
+            box.innerHTML = "<div class='muted' style='margin-top:8px;'>Hakuna akaunti ya muuzaji yenye namba hii.</div>";
+            return;
+          }
+          const idList = sellerIds.map(id => `"${id}"`).join(",");
+          orders = await sb(`orders?select=*&seller_id=in.(${encodeURIComponent(idList)})&order=created_at.desc`);
+        } else {
+          const rawPhone = document.getElementById("filterBuyerPhone").value.trim();
+          const variants = phoneVariants(rawPhone);
+          if (!variants.length) {
+            box.innerHTML = "<div class='msg'>Weka namba yako ya simu juu kisha bonyeza <strong>Tafuta</strong> ili kuona oda zako tu.</div>";
+            return;
+          }
+          const inList = variants.map(v => `"${v}"`).join(",");
+          orders = await sb(`orders?select=*&buyer_phone=in.(${encodeURIComponent(inList)})&order=created_at.desc`);
+        }
+
+        if (!orders.length) {
+          return (box.innerHTML = "<div class='muted' style='margin-top:8px;'>Hakuna oda zako zinazolingana na namba hii.</div>");
+        }
 
         box.innerHTML = orders.map(o => {
-          const sellerPhone = phoneById[o.seller_id] || o.seller_phone || "";
           const waPhone = formatTzPhoneForWa(sellerPhone);
-          const contactHtml = o.accepted && sellerPhone
+
+          const contactHtml = (currentRole === "buyer" && o.accepted && sellerPhone)
             ? `<div class="msg" style="margin-top:8px;"><strong>Muuzaji amekubali oda!</strong> Simu: <strong>${sellerPhone}</strong>
                 <div class="row" style="margin-top:8px;">
                   <a class="btn-green" style="text-decoration:none;" href="tel:${sellerPhone}">Piga Simu</a>
                   ${waPhone ? `<a class="btn-light" style="text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Habari, nimeweka oda ${o.id} kwenye KukuDirect.`)}">WhatsApp</a>` : ""}
                 </div></div>`
-            : `<div class="muted" style="margin-top:6px;">Namba ya muuzaji itaonekana akishakubali oda.</div>`;
+            : (currentRole === "buyer"
+                ? `<div class="muted" style="margin-top:6px;">Namba ya muuzaji itaonekana akishakubali oda.</div>`
+                : `<div class="muted" style="margin-top:6px;">Simu ya mteja: <strong>${o.buyer_phone || "-"}</strong></div>`);
 
           const acceptBtn = (!o.accepted && currentRole === "seller")
             ? `<div style="margin-top:8px;"><button class="btn-green" type="button" onclick="acceptOrder('${o.id}')">Accept Oda</button></div>`
@@ -596,7 +700,7 @@
         document.getElementById("adminOrdersList").innerHTML = orders.map(o => `
           <div class="item">
             <div class="row"><strong>${o.id} · ${o.bird_type} (${o.qty})</strong><span class="${statusBadgeClass(o.status)}">${o.status}</span></div>
-            <div class="muted">Mteja: ${o.buyer_phone || "-"} · Muuzaji: ${o.seller_name} (${phoneById[o.seller_id] || "-"})</div>
+            <div class="muted">Mteja: ${o.buyer_phone || "-"} · Muuzaji: ${o.seller_name} (${phoneById[o.seller_id] || "-"}) · TZS ${Number(o.total_amount).toLocaleString()}</div>
             <div class="row" style="margin-top:8px;">
               <button class="btn-green" type="button" onclick="setOrderStatus('${o.id}','Imekubaliwa',true)">Kubali</button>
               <button class="btn-light" type="button" onclick="setOrderStatus('${o.id}','Imekamilika',true)">Kamilisha</button>
