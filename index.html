@@ -52,9 +52,9 @@
       font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; padding: 8px 12px; font-size: 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
+    .btn-green { background: var(--green); color: #fff; padding: 8px 12px; font-size: 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; display: inline-block; }
     .btn-amber { background: var(--amber); color: #fff; padding: 8px 12px; font-size: 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
-    .btn-light { background: #f3f4f6; color: var(--text); padding: 8px 12px; font-size: 12px; border-radius: 10px; border: 1px solid var(--border); font-weight: 600; cursor: pointer; }
+    .btn-light { background: #f3f4f6; color: var(--text); padding: 8px 12px; font-size: 12px; border-radius: 10px; border: 1px solid var(--border); font-weight: 600; cursor: pointer; display: inline-block; }
     .msg { font-size: 13px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #f9fafb; border: 1px solid var(--border); }
     .item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 8px; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -177,7 +177,10 @@
       <div class="card">
         <div class="row">
           <h3 style="margin:0;">Oda Zilizopo</h3>
-          <button class="btn-light" onclick="loadOrders()">Refresh</button>
+          <div class="row">
+            <span class="badge wait" id="rtStatus">Realtime: Inaunganisha...</span>
+            <button class="btn-light" onclick="loadOrders(false)">Refresh</button>
+          </div>
         </div>
         <div id="ordersList"></div>
       </div>
@@ -279,6 +282,7 @@
     <button data-tab="seller" onclick="switchTab('seller', this)">Muuzaji</button>
   </nav>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://axcstbngmknmqqsstmfz.supabase.co";
     const SUPABASE_KEY = "sb_publishable_bo9nG5gaQi1OBNc4xLjoLg_d679OKft";
@@ -290,6 +294,13 @@
     let adminUnlocked = false;
     let adminTapCount = 0;
     let adminTapTimer = null;
+    let currentTab = "home";
+    let isLoadingOrders = false;
+    let ordersChannel = null;
+
+    const sbClient = (window.supabase && typeof window.supabase.createClient === "function")
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
 
     async function sb(path, options = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -307,6 +318,51 @@
       return text ? JSON.parse(text) : null;
     }
 
+    function setRealtimeBadge(text, stateClass) {
+      const el = document.getElementById("rtStatus");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `badge ${stateClass || ""}`.trim();
+    }
+
+    function subscribeOrdersRealtime() {
+      if (!sbClient) {
+        setRealtimeBadge("Realtime: Haipatikani", "wait");
+        return;
+      }
+      if (ordersChannel) return;
+
+      setRealtimeBadge("Realtime: Inaunganisha...", "wait");
+      ordersChannel = sbClient
+        .channel("kukudirect-orders-rt")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "orders" },
+          () => {
+            if (currentTab === "orders" && document.visibilityState === "visible") {
+              loadOrders(true);
+            }
+            if (adminUnlocked) {
+              refreshAdminAll();
+            }
+          }
+        )
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") {
+            setRealtimeBadge("Realtime: Live", "ok");
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            setRealtimeBadge("Realtime: Imekatika", "wait");
+          }
+        });
+    }
+
+    function unsubscribeOrdersRealtime() {
+      if (sbClient && ordersChannel) {
+        sbClient.removeChannel(ordersChannel);
+        ordersChannel = null;
+      }
+    }
+
     function updateLocSummary() {
       const r = document.getElementById("oRegion").value;
       const a = document.getElementById("oArea").value.trim() || "Eneo";
@@ -314,14 +370,28 @@
     }
 
     function switchTab(tab, el) {
+      currentTab = tab;
       ["home", "orders", "seller", "admin"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
       if (el) el.classList.add("active");
-      if (tab === "orders") loadOrders();
+
+      if (tab === "orders") {
+        loadOrders(false);
+        subscribeOrdersRealtime();
+      }
       if (tab === "admin" && adminUnlocked) refreshAdminAll();
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        unsubscribeOrdersRealtime();
+      } else if (currentTab === "orders") {
+        loadOrders(true);
+        subscribeOrdersRealtime();
+      }
+    });
 
     function secretAdminTap() {
       adminTapCount++;
@@ -496,24 +566,62 @@
       return "badge";
     }
 
-    async function loadOrders() {
+    function formatTzPhoneForWa(phone) {
+      const digits = (phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("255")) return digits;
+      if (digits.startsWith("0")) return "255" + digits.slice(1);
+      return digits;
+    }
+
+    async function loadOrders(silent = false) {
+      if (isLoadingOrders) return;
+      isLoadingOrders = true;
       const box = document.getElementById("ordersList");
-      box.innerHTML = "<div class='muted'>Inapakia...</div>";
+      if (!silent && !box.innerHTML) box.innerHTML = "<div class='muted'>Inapakia...</div>";
       try {
-        const orders = await sb("orders?select=*&order=created_at.desc");
-        if (!orders.length) return (box.innerHTML = "<div class='muted'>Hakuna oda bado.</div>");
-        box.innerHTML = orders.map(o => `
-          <div class="item">
-            <div class="row">
-              <strong>${o.id} · ${o.bird_type} (${o.qty})</strong>
-              <span class="${statusBadgeClass(o.status)}">${o.status}</span>
+        const [orders, sellers] = await Promise.all([
+          sb("orders?select=*&order=created_at.desc"),
+          sb("sellers?select=id,phone")
+        ]);
+
+        const phoneById = Object.fromEntries((sellers || []).map(s => [s.id, s.phone]));
+
+        if (!orders.length) {
+          box.innerHTML = "<div class='muted'>Hakuna oda bado.</div>";
+          return;
+        }
+        box.innerHTML = orders.map(o => {
+          const sellerPhone = phoneById[o.seller_id] || o.seller_phone || "";
+          const waPhone = formatTzPhoneForWa(sellerPhone);
+          const contactHtml = o.accepted && sellerPhone
+            ? `
+              <div class="msg" style="margin-top:8px;">
+                <strong>Muuzaji amekubali oda!</strong> Simu: <strong>${sellerPhone}</strong>
+                <div class="row" style="margin-top:8px;">
+                  <a class="btn-green" style="text-decoration:none;" href="tel:${sellerPhone}">Piga Simu</a>
+                  ${waPhone ? `<a class="btn-light" style="text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Habari, nimeweka oda ${o.id} kwenye KukuDirect.`)}">WhatsApp</a>` : ""}
+                </div>
+              </div>
+            `
+            : `<div class="muted" style="margin-top:6px;">Namba ya muuzaji itaonekana akishakubali oda.</div>`;
+
+          return `
+            <div class="item">
+              <div class="row">
+                <strong>${o.id} · ${o.bird_type} (${o.qty})</strong>
+                <span class="${statusBadgeClass(o.status)}">${o.status}</span>
+              </div>
+              <div class="muted">Muuzaji: ${o.seller_name} (${o.area}) · ${o.pay_method} · TZS ${Number(o.total_amount).toLocaleString()}</div>
+              ${contactHtml}
+              ${!o.accepted ? `<div style="margin-top:8px;"><button class="btn-green" onclick="acceptOrder('${o.id}')">Accept Oda</button></div>` : ""}
             </div>
-            <div class="muted">Muuzaji: ${o.seller_name} (${o.area}) · ${o.pay_method} · TZS ${Number(o.total_amount).toLocaleString()}</div>
-            ${!o.accepted ? `<div style="margin-top:8px;"><button class="btn-green" onclick="acceptOrder('${o.id}')">Accept Oda</button></div>` : ""}
-          </div>
-        `).join("");
+          `;
+        }).join("");
       } catch (e) {
-        box.innerHTML = `<div class="msg">Hitilafu: ${e.message}</div>`;
+        if (!silent) box.innerHTML = `<div class="msg">Hitilafu: ${e.message}</div>`;
+      } finally {
+        isLoadingOrders = false;
       }
     }
 
@@ -522,7 +630,7 @@
         method: "PATCH",
         body: JSON.stringify({ accepted: true, status: "Imekubaliwa" })
       });
-      loadOrders();
+      loadOrders(false);
       if (adminUnlocked) refreshAdminAll();
     }
 
@@ -533,6 +641,7 @@
           sb("orders?select=*&order=created_at.desc")
         ]);
 
+        const phoneById = Object.fromEntries((sellers || []).map(s => [s.id, s.phone]));
         const totalSales = orders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
         const totalComm = orders.reduce((sum, o) => sum + (Number(o.commission_amount) || 0), 0);
         const pendingCount = sellers.filter(s => s.status === "pending").length;
@@ -562,7 +671,7 @@
                 <strong>${o.id} · ${o.bird_type} (${o.qty})</strong>
                 <span class="${statusBadgeClass(o.status)}">${o.status}</span>
               </div>
-              <div class="muted">Mteja: ${o.buyer_phone || "-"} · Muuzaji: ${o.seller_name} · ${o.pay_method} (${o.pay_number || "-"}) · TZS ${Number(o.total_amount).toLocaleString()}</div>
+              <div class="muted">Mteja: ${o.buyer_phone || "-"} · Muuzaji: ${o.seller_name} (${phoneById[o.seller_id] || "-"}) · ${o.pay_method} (${o.pay_number || "-"}) · TZS ${Number(o.total_amount).toLocaleString()}</div>
               <div class="row" style="margin-top:8px;">
                 <button class="btn-green" onclick="setOrderStatus('${o.id}','Imekubaliwa',true)">Kubali</button>
                 <button class="btn-light" onclick="setOrderStatus('${o.id}','Imekamilika',true)">Kamilisha</button>
@@ -614,10 +723,9 @@
         body: JSON.stringify({ status, accepted })
       });
       refreshAdminAll();
-      loadOrders();
+      loadOrders(false);
     }
 
-    // Fungua Admin moja kwa moja ikiwa URL ina #admin
     if (window.location.hash === "#admin") {
       switchTab("admin", null);
     }
