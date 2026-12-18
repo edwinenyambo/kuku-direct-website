@@ -17,7 +17,7 @@
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
     header {
       background: #fff; border-bottom: 1px solid var(--border);
       padding: 14px 16px; position: sticky; top: 0; z-index: 10;
@@ -61,60 +61,54 @@
     .muted { color: var(--muted); font-size: 12px; }
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(2, 1fr);
-      padding: 8px 6px; z-index: 20;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 10px 6px; z-index: 20; gap: 6px;
     }
     nav button {
-      background: none; border: none; color: var(--muted); font-size: 12px;
-      font-weight: 600; padding: 6px 4px; cursor: pointer;
+      flex: 1; background: none; border: none; color: var(--muted); font-size: 13px;
+      font-weight: 600; padding: 6px 4px; cursor: pointer; white-space: nowrap;
     }
     nav button.active { color: var(--primary); }
     .hidden { display: none !important; }
 
-    #roleGate {
-      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.6);
-      z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .gate-card {
-      background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 440px;
-      border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.2);
-    }
     .role-choice {
-      border: 1.5px solid var(--border); background: #fff; border-radius: 16px;
+      border: 1.5px solid var(--border); background: #fff; border-radius: 14px;
       padding: 14px; text-align: left; cursor: pointer; width: 100%; margin-top: 10px;
     }
     .role-choice:active { border-color: var(--primary); background: #fef2f2; }
   </style>
 </head>
 <body>
-  <div id="roleGate">
-    <div class="gate-card">
-      <div class="badge" style="margin-bottom:8px;">KukuDirect</div>
-      <h3 style="margin:0 0 6px; font-size:19px;">Karibu KukuDirect, chagua huduma unayohitaji</h3>
-      <div class="muted">Chagua kama wewe ni mnunuzi au muuzaji.</div>
-
-      <button type="button" class="role-choice" id="pickBuyerBtn">
-        <strong>Mnunuzi (Mteja)</strong>
-        <div class="muted">Nunua kuku (Broiler / Chotara) na fuatilia oda yako.</div>
-      </button>
-
-      <button type="button" class="role-choice" id="pickSellerBtn">
-        <strong>Muuzaji (Mfugaji)</strong>
-        <div class="muted">Jisajili, weka bei na stoo, na pokea/kubali oda.</div>
-      </button>
-    </div>
-  </div>
-
   <header>
     <div class="brand" id="brandLogo" onclick="secretAdminTap()">KukuDirect</div>
     <div class="row">
-      <span class="badge" id="roleBadge">Mnunuzi</span>
-      <button class="btn-light" type="button" onclick="openRoleGate()">Badili</button>
+      <span class="badge" id="roleBadge">Chagua</span>
+      <button class="btn-light" type="button" onclick="showGate()">Badili</button>
     </div>
   </header>
 
   <main>
-    <section id="tab-home">
+    <!-- SKRINI YA MWANZO (BILA OVERLAY INAYOGANDA) -->
+    <section id="tab-gate">
+      <div class="card">
+        <div class="badge" style="margin-bottom:8px;">KukuDirect</div>
+        <h3 style="margin:0 0 6px; font-size:19px;">Karibu KukuDirect, chagua huduma unayohitaji</h3>
+        <div class="muted">Chagua kama wewe ni mnunuzi au muuzaji ili kuendelea.</div>
+
+        <button type="button" class="role-choice" onclick="selectRole('buyer')">
+          <strong>Mnunuzi (Mteja)</strong>
+          <div class="muted">Nunua kuku (Broiler / Chotara) na fuatilia oda yako.</div>
+        </button>
+
+        <button type="button" class="role-choice" onclick="selectRole('seller')">
+          <strong>Muuzaji (Mfugaji)</strong>
+          <div class="muted">Jisajili, weka bei na stoo, na pokea/kubali oda.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- SOKO (MNUNUZI) -->
+    <section id="tab-home" class="hidden">
       <div class="card">
         <div class="row">
           <div>
@@ -206,6 +200,7 @@
       </div>
     </section>
 
+    <!-- ODA -->
     <section id="tab-orders" class="hidden">
       <div class="card">
         <div class="row">
@@ -216,6 +211,7 @@
       </div>
     </section>
 
+    <!-- MUUZAJI -->
     <section id="tab-seller" class="hidden">
       <div class="card">
         <h3>Jisajili Kama Mfugaji / Muuzaji</h3>
@@ -254,6 +250,7 @@
       </div>
     </section>
 
+    <!-- ADMIN -->
     <section id="tab-admin" class="hidden">
       <div class="card" id="adminLockCard">
         <div class="row">
@@ -292,8 +289,8 @@
     </section>
   </main>
 
-  <nav id="mainNav">
-    <button class="active" type="button" data-tab="home" onclick="switchTab('home', this)">Soko</button>
+  <nav id="mainNav" class="hidden">
+    <button type="button" data-tab="home" onclick="switchTab('home', this)">Soko</button>
     <button type="button" data-tab="orders" onclick="switchTab('orders', this)">Oda</button>
     <button type="button" data-tab="seller" onclick="switchTab('seller', this)">Muuzaji</button>
   </nav>
@@ -302,7 +299,6 @@
     const SUPABASE_URL = "https://axcstbngmknmqqsstmfz.supabase.co";
     const SUPABASE_KEY = "sb_publishable_bo9nG5gaQi1OBNc4xLjoLg_d679OKft";
     const ADMIN_PIN = "2026";
-    const ROLE_KEY = "kukudirect_role";
 
     let birdType = "Broiler";
     let buyerLat = null;
@@ -310,7 +306,7 @@
     let adminUnlocked = false;
     let adminTapCount = 0;
     let adminTapTimer = null;
-    let currentRole = "buyer";
+    let currentRole = null;
 
     async function sb(path, options = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -328,55 +324,53 @@
       return text ? JSON.parse(text) : null;
     }
 
-    function openRoleGate() {
-      document.getElementById("roleGate").classList.remove("hidden");
+    function showTabOnly(tab) {
+      ["gate", "home", "orders", "seller", "admin"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
     }
 
-    function closeRoleGate() {
-      document.getElementById("roleGate").classList.add("hidden");
+    function showGate() {
+      document.getElementById("mainNav").classList.add("hidden");
+      document.getElementById("roleBadge").textContent = "Chagua";
+      showTabOnly("gate");
     }
 
-    function applyRoleNav(role) {
-      const badge = document.getElementById("roleBadge");
-      const btnHome = document.querySelector('#mainNav button[data-tab="home"]');
-      const btnSeller = document.querySelector('#mainNav button[data-tab="seller"]');
+    function applyNavForRole(role) {
+      const nav = document.getElementById("mainNav");
+      const btnHome = nav.querySelector('button[data-tab="home"]');
+      const btnSeller = nav.querySelector('button[data-tab="seller"]');
+      nav.classList.remove("hidden");
       if (role === "seller") {
-        badge.textContent = "Muuzaji";
         btnHome.classList.add("hidden");
         btnSeller.classList.remove("hidden");
+        document.getElementById("roleBadge").textContent = "Muuzaji";
       } else {
-        badge.textContent = "Mnunuzi";
         btnSeller.classList.add("hidden");
         btnHome.classList.remove("hidden");
+        document.getElementById("roleBadge").textContent = "Mnunuzi";
       }
     }
 
     function selectRole(role) {
       currentRole = role;
-      try { localStorage.setItem(ROLE_KEY, role); } catch (_) {}
-      applyRoleNav(role);
-      closeRoleGate();
+      applyNavForRole(role);
       const target = role === "seller" ? "seller" : "home";
       switchTab(target, document.querySelector(`#mainNav button[data-tab="${target}"]`));
     }
 
-    document.getElementById("pickBuyerBtn").addEventListener("click", () => selectRole("buyer"));
-    document.getElementById("pickSellerBtn").addEventListener("click", () => selectRole("seller"));
+    function switchTab(tab, el) {
+      showTabOnly(tab);
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      if (tab === "orders") loadOrders();
+      if (tab === "admin" && adminUnlocked) refreshAdminAll();
+    }
 
     function updateLocSummary() {
       const r = document.getElementById("oRegion").value;
       const a = document.getElementById("oArea").value.trim() || "Eneo";
       document.getElementById("locSummary").textContent = `${r} · ${a}`;
-    }
-
-    function switchTab(tab, el) {
-      ["home", "orders", "seller", "admin"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-      });
-      document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
-      if (el) el.classList.add("active");
-      if (tab === "orders") loadOrders();
-      if (tab === "admin" && adminUnlocked) refreshAdminAll();
     }
 
     function secretAdminTap() {
@@ -385,13 +379,15 @@
       adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2500);
       if (adminTapCount >= 5) {
         adminTapCount = 0;
-        closeRoleGate();
-        switchTab("admin", null);
+        document.getElementById("mainNav").classList.add("hidden");
+        showTabOnly("admin");
       }
     }
 
     function exitAdmin() {
       if (window.location.hash === "#admin") history.replaceState(null, "", window.location.pathname);
+      if (!currentRole) return showGate();
+      applyNavForRole(currentRole);
       const fallback = currentRole === "seller" ? "seller" : "home";
       switchTab(fallback, document.querySelector(`#mainNav button[data-tab="${fallback}"]`));
     }
@@ -556,12 +552,16 @@
                 </div></div>`
             : `<div class="muted" style="margin-top:6px;">Namba ya muuzaji itaonekana akishakubali oda.</div>`;
 
+          const acceptBtn = (!o.accepted && currentRole === "seller")
+            ? `<div style="margin-top:8px;"><button class="btn-green" type="button" onclick="acceptOrder('${o.id}')">Accept Oda</button></div>`
+            : "";
+
           return `
             <div class="item">
               <div class="row"><strong>${o.id} · ${o.bird_type} (${o.qty})</strong><span class="${statusBadgeClass(o.status)}">${o.status}</span></div>
               <div class="muted">Muuzaji: ${o.seller_name} (${o.area}) · TZS ${Number(o.total_amount).toLocaleString()}</div>
               ${contactHtml}
-              ${!o.accepted ? `<div style="margin-top:8px;"><button class="btn-green" type="button" onclick="acceptOrder('${o.id}')">Accept Oda</button></div>` : ""}
+              ${acceptBtn}
             </div>
           `;
         }).join("");
@@ -641,12 +641,10 @@
     }
 
     if (window.location.hash === "#admin") {
-      closeRoleGate();
-      applyRoleNav("buyer");
-      switchTab("admin", null);
+      document.getElementById("mainNav").classList.add("hidden");
+      showTabOnly("admin");
     } else {
-      openRoleGate();
-      applyRoleNav("buyer");
+      showGate();
     }
   </script>
 </body>
