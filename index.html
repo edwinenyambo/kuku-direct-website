@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -175,9 +177,11 @@
         </div>
 
         <div class="grid-2" style="margin-top:10px;">
-          <div><label>Idadi ya kuku</label><input id="oQty" type="number" min="1" value="5" /></div>
+          <div><label>Idadi ya kuku</label><input id="oQty" type="number" min="1" value="5" oninput="updatePriceEstimate()" /></div>
           <div><label>Simu ya mteja</label><input id="oPhone" placeholder="07..." /></div>
         </div>
+
+        <div class="msg" id="priceEstimate" style="margin-top:10px;">Makadirio: 5 × TZS 9,000 = <strong>TZS 45,000</strong></div>
 
         <div class="grid-2" style="margin-top:10px;">
           <div>
@@ -354,6 +358,14 @@
       return text ? JSON.parse(text) : null;
     }
 
+    function updatePriceEstimate() {
+      const qty = Math.max(1, parseInt(document.getElementById("oQty").value, 10) || 1);
+      const unit = birdType === "Chotara" ? 14000 : 9000;
+      const total = qty * unit;
+      document.getElementById("priceEstimate").innerHTML =
+        `Makadirio: ${qty} × TZS ${unit.toLocaleString()} = <strong>TZS ${total.toLocaleString()}</strong>`;
+    }
+
     function showTabOnly(tab) {
       ["gate", "home", "orders", "seller", "admin"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
@@ -482,6 +494,7 @@
       birdType = type;
       document.getElementById("btnBroiler").classList.toggle("active", type === "Broiler");
       document.getElementById("btnChotara").classList.toggle("active", type === "Chotara");
+      updatePriceEstimate();
     }
 
     function useGPS() {
@@ -591,7 +604,7 @@
 
     function statusBadgeClass(status) {
       if (status === "approved" || status === "Imekubaliwa" || status === "Imekamilika") return "badge ok";
-      if (status === "pending" || status === "Inasubiri Uthibitisho") return "badge wait";
+      if (status === "pending" || status === "Inasubiri Uthibitisho" || status === "Inapelekwa") return "badge wait";
       return "badge";
     }
 
@@ -664,19 +677,27 @@
                   ${waPhone ? `<a class="btn-light" style="text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Habari, nimeweka oda ${o.id} kwenye KukuDirect.`)}">WhatsApp</a>` : ""}
                 </div></div>`
             : (currentRole === "buyer"
-                ? `<div class="muted" style="margin-top:6px;">${o.accepted ? "Muuzaji amekubali oda (namba haijapatikana kwenye RLS ya sellers)." : "Namba ya muuzaji itaonekana akishakubali oda."}</div>`
+                ? `<div class="muted" style="margin-top:6px;">${o.accepted ? "Muuzaji amekubali oda." : "Namba ya muuzaji itaonekana akishakubali oda."}</div>`
                 : `<div class="muted" style="margin-top:6px;">Simu ya mteja: <strong>${o.buyer_phone || "-"}</strong></div>`);
 
-          const acceptBtn = (!o.accepted && currentRole === "seller")
-            ? `<div style="margin-top:8px;"><button class="btn-green" type="button" onclick="acceptOrder('${o.id}')">Accept Oda</button></div>`
-            : "";
+          let sellerActions = "";
+          if (currentRole === "seller") {
+            if (!o.accepted) {
+              sellerActions = `<button class="btn-green" type="button" onclick="acceptOrder('${o.id}','${o.seller_id}')">Accept Oda</button>`;
+            } else if (o.status !== "Imekamilika") {
+              sellerActions = `
+                <button class="btn-light" type="button" onclick="setOrderStatus('${o.id}','Inapelekwa',true)">Inapelekwa</button>
+                <button class="btn-green" type="button" onclick="setOrderStatus('${o.id}','Imekamilika',true)">Kamilisha</button>
+              `;
+            }
+          }
 
           return `
             <div class="item">
               <div class="row"><strong>${o.id} · ${o.bird_type} (${o.qty})</strong><span class="${statusBadgeClass(o.status)}">${o.status}</span></div>
               <div class="muted">Muuzaji: ${o.seller_name} (${o.area}) · TZS ${Number(o.total_amount).toLocaleString()}</div>
               ${contactHtml}
-              ${acceptBtn}
+              ${sellerActions ? `<div class="row" style="margin-top:8px;">${sellerActions}</div>` : ""}
             </div>
           `;
         }).join("");
@@ -685,10 +706,18 @@
       }
     }
 
-    async function acceptOrder(orderId) {
+    async function acceptOrder(orderId, sellerId) {
+      let sellerPhone = "";
+      try {
+        const rows = await sb(`sellers?select=phone&id=eq.${encodeURIComponent(sellerId)}`);
+        sellerPhone = (rows && rows[0] && rows[0].phone) || "";
+      } catch (_) {}
+      if (!sellerPhone) {
+        sellerPhone = (document.getElementById("filterSellerPhone").value || "").trim();
+      }
       await sb(`orders?id=eq.${encodeURIComponent(orderId)}`, {
         method: "PATCH",
-        body: JSON.stringify({ accepted: true, status: "Imekubaliwa" })
+        body: JSON.stringify({ accepted: true, status: "Imekubaliwa", seller_phone: sellerPhone })
       });
       loadOrders();
       if (adminUnlocked) refreshAdminAll();
@@ -755,6 +784,7 @@
       loadOrders();
     }
 
+    updatePriceEstimate();
     if (window.location.hash === "#admin") {
       document.getElementById("mainNav").classList.add("hidden");
       showTabOnly("admin");
@@ -764,4 +794,3 @@
   </script>
 </body>
 </html>
-
