@@ -69,38 +69,36 @@
       font-weight: 600; padding: 6px 4px; cursor: pointer;
     }
     nav button.active { color: var(--primary); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
 
-    /* Skrini ya kuchagua nafasi mwanzoni */
-    .gate-overlay {
-      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.58);
-      z-index: 50; display: none; align-items: center; justify-content: center; padding: 16px;
+    #roleGate {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.6);
+      z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .gate-card {
       background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 440px;
-      border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+      border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,0.2);
     }
     .role-choice {
       border: 1.5px solid var(--border); background: #fff; border-radius: 16px;
       padding: 14px; text-align: left; cursor: pointer; width: 100%; margin-top: 10px;
     }
-    .role-choice:hover { border-color: var(--primary); background: #fef2f2; }
+    .role-choice:active { border-color: var(--primary); background: #fef2f2; }
   </style>
 </head>
 <body>
-  <!-- CHAGUO LA MWANZO: MNUNUZI AU MUUZAJI -->
-  <div class="gate-overlay" id="roleGate">
+  <div id="roleGate">
     <div class="gate-card">
       <div class="badge" style="margin-bottom:8px;">KukuDirect</div>
       <h3 style="margin:0 0 6px; font-size:19px;">Karibu KukuDirect, chagua huduma unayohitaji</h3>
-      <div class="muted">Chagua kama wewe ni mnunuzi au muuzaji ili kuendelea.</div>
+      <div class="muted">Chagua kama wewe ni mnunuzi au muuzaji.</div>
 
-      <button type="button" class="role-choice" onclick="selectRole('buyer')">
+      <button type="button" class="role-choice" id="pickBuyerBtn">
         <strong>Mnunuzi (Mteja)</strong>
         <div class="muted">Nunua kuku (Broiler / Chotara) na fuatilia oda yako.</div>
       </button>
 
-      <button type="button" class="role-choice" onclick="selectRole('seller')">
+      <button type="button" class="role-choice" id="pickSellerBtn">
         <strong>Muuzaji (Mfugaji)</strong>
         <div class="muted">Jisajili, weka bei na stoo, na pokea/kubali oda.</div>
       </button>
@@ -111,12 +109,11 @@
     <div class="brand" id="brandLogo" onclick="secretAdminTap()">KukuDirect</div>
     <div class="row">
       <span class="badge" id="roleBadge">Mnunuzi</span>
-      <button class="btn-light" onclick="openRoleGate()">Badili</button>
+      <button class="btn-light" type="button" onclick="openRoleGate()">Badili</button>
     </div>
   </header>
 
   <main>
-    <!-- TAB 1: SOKO (MNUNUZI) -->
     <section id="tab-home">
       <div class="card">
         <div class="row">
@@ -124,7 +121,7 @@
             <div class="muted">Eneo la soko</div>
             <strong id="locSummary">Dar es Salaam · Gongo la Mboto</strong>
           </div>
-          <button class="btn-light" onclick="useGPS()">Tumia GPS</button>
+          <button class="btn-light" type="button" onclick="useGPS()">Tumia GPS</button>
         </div>
       </div>
 
@@ -204,26 +201,21 @@
           <div><label>Namba ya simu / Akaunti</label><input id="oPayNumber" placeholder="07... au Akaunti" /></div>
         </div>
 
-        <button class="btn btn-primary" onclick="placeOrder()">Weka Oda Sasa</button>
+        <button class="btn btn-primary" type="button" onclick="placeOrder()">Weka Oda Sasa</button>
         <div class="msg hidden" id="orderFeedback"></div>
       </div>
     </section>
 
-    <!-- TAB 2: ODA -->
     <section id="tab-orders" class="hidden">
       <div class="card">
         <div class="row">
           <h3 style="margin:0;">Oda Zilizopo</h3>
-          <div class="row">
-            <span class="badge wait" id="rtStatus">Realtime: Inaunganisha...</span>
-            <button class="btn-light" onclick="loadOrders(false)">Refresh</button>
-          </div>
+          <button class="btn-light" type="button" onclick="loadOrders()">Refresh</button>
         </div>
         <div id="ordersList"></div>
       </div>
     </section>
 
-    <!-- TAB 3: MUUZAJI -->
     <section id="tab-seller" class="hidden">
       <div class="card">
         <h3>Jisajili Kama Mfugaji / Muuzaji</h3>
@@ -257,24 +249,23 @@
           <label>Bei Chotara (TZS)</label>
           <input id="sChotaraPrice" type="number" value="14000" />
         </div>
-        <button class="btn btn-primary" onclick="registerSeller()">Tuma Usajili (Inasubiri Admin)</button>
+        <button class="btn btn-primary" type="button" onclick="registerSeller()">Tuma Usajili (Inasubiri Admin)</button>
         <div class="msg hidden" id="sellerFeedback"></div>
       </div>
     </section>
 
-    <!-- ADMIN (IMEFICHWA KWA UMMA) -->
     <section id="tab-admin" class="hidden">
       <div class="card" id="adminLockCard">
         <div class="row">
           <h3 style="margin:0;">Ingia Kama Admin</h3>
-          <button class="btn-light" onclick="exitAdmin()">Rudi</button>
+          <button class="btn-light" type="button" onclick="exitAdmin()">Rudi</button>
         </div>
-        <div class="muted" style="margin-top:6px;">Weka PIN ya Admin kuona maombi ya wauzaji, mapato, na oda zote.</div>
+        <div class="muted" style="margin-top:6px;">Weka PIN ya Admin.</div>
         <div style="margin-top:10px;">
           <label>PIN ya Admin</label>
           <input id="adminPinInput" type="password" placeholder="PIN" />
         </div>
-        <button class="btn btn-primary" onclick="unlockAdmin()">Fungua Dashibodi ya Admin</button>
+        <button class="btn btn-primary" type="button" onclick="unlockAdmin()">Fungua Dashibodi ya Admin</button>
         <div class="msg hidden" id="adminLockMsg"></div>
       </div>
 
@@ -283,8 +274,8 @@
           <div class="row">
             <h3 style="margin:0;">Muhtasari wa Mfumo</h3>
             <div class="row">
-              <button class="btn-light" onclick="refreshAdminAll()">Refresh Yote</button>
-              <button class="btn-light" onclick="lockAdmin()">Funga</button>
+              <button class="btn-light" type="button" onclick="refreshAdminAll()">Refresh Yote</button>
+              <button class="btn-light" type="button" onclick="lockAdmin()">Funga</button>
             </div>
           </div>
           <div class="stats" style="margin-top:10px;">
@@ -294,32 +285,19 @@
             <div class="stat"><div class="muted">Wauzaji Pending / Approved</div><div class="num" id="stSellers">0 / 0</div></div>
           </div>
         </div>
-
-        <div class="card">
-          <h3 style="margin:0;">Wauzaji Wanaosubiri Uthibitisho (Pending)</h3>
-          <div id="pendingSellersList"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0;">Wauzaji Wote</h3>
-          <div id="sellersList"></div>
-        </div>
-
-        <div class="card">
-          <h3 style="margin:0;">Oda Zote Zinazoendelea</h3>
-          <div id="adminOrdersList"></div>
-        </div>
+        <div class="card"><h3 style="margin:0;">Pending</h3><div id="pendingSellersList"></div></div>
+        <div class="card"><h3 style="margin:0;">Wauzaji Wote</h3><div id="sellersList"></div></div>
+        <div class="card"><h3 style="margin:0;">Oda Zote</h3><div id="adminOrdersList"></div></div>
       </div>
     </section>
   </main>
 
   <nav id="mainNav">
-    <button class="active" data-tab="home" onclick="switchTab('home', this)">Soko</button>
-    <button data-tab="orders" onclick="switchTab('orders', this)">Oda</button>
-    <button data-tab="seller" onclick="switchTab('seller', this)">Muuzaji</button>
+    <button class="active" type="button" data-tab="home" onclick="switchTab('home', this)">Soko</button>
+    <button type="button" data-tab="orders" onclick="switchTab('orders', this)">Oda</button>
+    <button type="button" data-tab="seller" onclick="switchTab('seller', this)">Muuzaji</button>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://axcstbngmknmqqsstmfz.supabase.co";
     const SUPABASE_KEY = "sb_publishable_bo9nG5gaQi1OBNc4xLjoLg_d679OKft";
@@ -332,16 +310,7 @@
     let adminUnlocked = false;
     let adminTapCount = 0;
     let adminTapTimer = null;
-    let currentTab = "home";
-    let currentRole = null;
-    let isLoadingOrders = false;
-    let ordersChannel = null;
-
-    try { currentRole = localStorage.getItem(ROLE_KEY) || null; } catch (_) {}
-
-    const sbClient = (window.supabase && typeof window.supabase.createClient === "function")
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    let currentRole = "buyer";
 
     async function sb(path, options = {}) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -360,23 +329,17 @@
     }
 
     function openRoleGate() {
-      const gate = document.getElementById("roleGate");
-      gate.classList.remove("hidden");
-      gate.style.display = "flex";
+      document.getElementById("roleGate").classList.remove("hidden");
     }
 
     function closeRoleGate() {
-      const gate = document.getElementById("roleGate");
-      gate.classList.add("hidden");
-      gate.style.display = "none";
+      document.getElementById("roleGate").classList.add("hidden");
     }
 
     function applyRoleNav(role) {
-      const nav = document.getElementById("mainNav");
       const badge = document.getElementById("roleBadge");
-      const btnHome = nav.querySelector('button[data-tab="home"]');
-      const btnSeller = nav.querySelector('button[data-tab="seller"]');
-
+      const btnHome = document.querySelector('#mainNav button[data-tab="home"]');
+      const btnSeller = document.querySelector('#mainNav button[data-tab="seller"]');
       if (role === "seller") {
         badge.textContent = "Muuzaji";
         btnHome.classList.add("hidden");
@@ -386,62 +349,19 @@
         btnSeller.classList.add("hidden");
         btnHome.classList.remove("hidden");
       }
-      nav.style.gridTemplateColumns = "repeat(2, 1fr)";
     }
 
     function selectRole(role) {
       currentRole = role;
       try { localStorage.setItem(ROLE_KEY, role); } catch (_) {}
-      closeRoleGate();
       applyRoleNav(role);
-      const targetTab = role === "seller" ? "seller" : "home";
-      switchTab(targetTab, document.querySelector(`nav button[data-tab='${targetTab}']`));
+      closeRoleGate();
+      const target = role === "seller" ? "seller" : "home";
+      switchTab(target, document.querySelector(`#mainNav button[data-tab="${target}"]`));
     }
 
-    function setRealtimeBadge(text, stateClass) {
-      const el = document.getElementById("rtStatus");
-      if (!el) return;
-      el.textContent = text;
-      el.className = `badge ${stateClass || ""}`.trim();
-    }
-
-    function subscribeOrdersRealtime() {
-      if (!sbClient) {
-        setRealtimeBadge("Realtime: Haipatikani", "wait");
-        return;
-      }
-      if (ordersChannel) return;
-
-      setRealtimeBadge("Realtime: Inaunganisha...", "wait");
-      ordersChannel = sbClient
-        .channel("kukudirect-orders-rt")
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "orders" },
-          () => {
-            if (currentTab === "orders" && document.visibilityState === "visible") {
-              loadOrders(true);
-            }
-            if (adminUnlocked) {
-              refreshAdminAll();
-            }
-          }
-        )
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") {
-            setRealtimeBadge("Realtime: Live", "ok");
-          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            setRealtimeBadge("Realtime: Imekatika", "wait");
-          }
-        });
-    }
-
-    function unsubscribeOrdersRealtime() {
-      if (sbClient && ordersChannel) {
-        sbClient.removeChannel(ordersChannel);
-        ordersChannel = null;
-      }
-    }
+    document.getElementById("pickBuyerBtn").addEventListener("click", () => selectRole("buyer"));
+    document.getElementById("pickSellerBtn").addEventListener("click", () => selectRole("seller"));
 
     function updateLocSummary() {
       const r = document.getElementById("oRegion").value;
@@ -450,28 +370,14 @@
     }
 
     function switchTab(tab, el) {
-      currentTab = tab;
       ["home", "orders", "seller", "admin"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
       });
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#mainNav button").forEach(b => b.classList.remove("active"));
       if (el) el.classList.add("active");
-
-      if (tab === "orders") {
-        loadOrders(false);
-        subscribeOrdersRealtime();
-      }
+      if (tab === "orders") loadOrders();
       if (tab === "admin" && adminUnlocked) refreshAdminAll();
     }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        unsubscribeOrdersRealtime();
-      } else if (currentTab === "orders") {
-        loadOrders(true);
-        subscribeOrdersRealtime();
-      }
-    });
 
     function secretAdminTap() {
       adminTapCount++;
@@ -487,7 +393,7 @@
     function exitAdmin() {
       if (window.location.hash === "#admin") history.replaceState(null, "", window.location.pathname);
       const fallback = currentRole === "seller" ? "seller" : "home";
-      switchTab(fallback, document.querySelector(`nav button[data-tab='${fallback}']`));
+      switchTab(fallback, document.querySelector(`#mainNav button[data-tab="${fallback}"]`));
     }
 
     function unlockAdmin() {
@@ -520,9 +426,228 @@
     }
 
     function useGPS() {
-      if (!navigator.geolocation) return alert("GPS haipatikani kwenye kifaa hiki.");
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          buyerLat = pos.coords.latitude;
-          buyerLng = pos.coords.longitude;
-          document.
+      if (!navigator.geolocation) return alert("GPS haipatikani.");
+      navigator.geolocation.getCurrentPosition(pos => {
+        buyerLat = pos.coords.latitude;
+        buyerLng = pos.coords.longitude;
+        document.getElementById("locSummary").textContent = `GPS (${buyerLat.toFixed(3)}, ${buyerLng.toFixed(3)})`;
+      }, () => alert("Imeshindwa kusoma GPS."));
+    }
+
+    function pickFairSeller(sellers, region, area, qty) {
+      const approved = sellers.filter(s => s.status === "approved" && (s.remaining_stock ?? s.stock ?? 0) >= qty);
+      if (!approved.length) return null;
+      const r = (region || "").trim().toLowerCase();
+      const a = (area || "").trim().toLowerCase();
+      const exactArea = approved.filter(s => (s.region || "").toLowerCase() === r && (s.area || "").toLowerCase() === a);
+      const pool = exactArea.length ? exactArea : approved.filter(s => (s.region || "").toLowerCase() === r);
+      const candidates = pool.length ? pool : approved;
+      candidates.sort((x, y) => ((x.active_orders ?? 0) - (y.active_orders ?? 0)));
+      return candidates[0];
+    }
+
+    async function placeOrder() {
+      const fb = document.getElementById("orderFeedback");
+      fb.classList.remove("hidden");
+      fb.textContent = "Inatafuta muuzaji...";
+      try {
+        const region = document.getElementById("oRegion").value;
+        const area = document.getElementById("oArea").value.trim();
+        const qty = parseInt(document.getElementById("oQty").value, 10) || 1;
+        const buyerPhone = document.getElementById("oPhone").value.trim();
+        const payMethod = document.getElementById("oPayMethod").value;
+        const payNumber = document.getElementById("oPayNumber").value.trim();
+
+        const sellers = await sb("sellers?select=*");
+        const chosen = pickFairSeller(sellers, region, area, qty);
+        if (!chosen) return (fb.textContent = "Hakuna muuzaji mwenye stoo ya kutosha.");
+
+        const unitPrice = birdType === "Chotara" ? (chosen.chotara_price || 14000) : (chosen.broiler_price || 9000);
+        const totalAmount = unitPrice * qty;
+        const commissionAmount = Math.round(totalAmount * 0.05);
+        const orderId = "ORD-" + Date.now();
+
+        await sb("orders", {
+          method: "POST",
+          body: JSON.stringify([{
+            id: orderId, seller_id: chosen.id, seller_name: chosen.name, region, area,
+            buyer_lat: buyerLat, buyer_lng: buyerLng, bird_type: birdType, qty,
+            unit_price: unitPrice, total_amount: totalAmount, commission_amount: commissionAmount,
+            buyer_phone: buyerPhone, pay_method: payMethod, pay_number: payNumber,
+            accepted: false, status: "Inasubiri Uthibitisho"
+          }])
+        });
+
+        await sb(`sellers?id=eq.${encodeURIComponent(chosen.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            remaining_stock: Math.max(0, (chosen.remaining_stock ?? chosen.stock ?? 0) - qty),
+            active_orders: (chosen.active_orders ?? 0) + 1,
+            last_order_at: new Date().toISOString()
+          })
+        });
+
+        fb.textContent = `Oda ${orderId} imetumwa kwa ${chosen.name} · TZS ${totalAmount.toLocaleString()}.`;
+      } catch (e) {
+        fb.textContent = "Hitilafu: " + e.message;
+      }
+    }
+
+    async function registerSeller() {
+      const fb = document.getElementById("sellerFeedback");
+      fb.classList.remove("hidden");
+      try {
+        const stock = parseInt(document.getElementById("sStock").value, 10) || 0;
+        const id = "SLR-" + Date.now();
+        await sb("sellers", {
+          method: "POST",
+          body: JSON.stringify([{
+            id, name: document.getElementById("sName").value.trim() || "Mfugaji",
+            region: document.getElementById("sRegion").value.trim(),
+            area: document.getElementById("sArea").value.trim(),
+            stock, remaining_stock: stock, active_orders: 0,
+            broiler_price: parseInt(document.getElementById("sBroilerPrice").value, 10) || 9000,
+            chotara_price: parseInt(document.getElementById("sChotaraPrice").value, 10) || 14000,
+            phone: document.getElementById("sPhone").value.trim(),
+            pay_method: document.getElementById("sPayMethod").value,
+            pay_number: document.getElementById("sPayNumber").value.trim(),
+            status: "pending"
+          }])
+        });
+        fb.textContent = `Usajili umetumwa (${id}).`;
+      } catch (e) {
+        fb.textContent = "Hitilafu: " + e.message;
+      }
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "approved" || status === "Imekubaliwa" || status === "Imekamilika") return "badge ok";
+      if (status === "pending" || status === "Inasubiri Uthibitisho") return "badge wait";
+      return "badge";
+    }
+
+    function formatTzPhoneForWa(phone) {
+      const digits = (phone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("255")) return digits;
+      if (digits.startsWith("0")) return "255" + digits.slice(1);
+      return digits;
+    }
+
+    async function loadOrders() {
+      const box = document.getElementById("ordersList");
+      box.innerHTML = "<div class='muted'>Inapakia...</div>";
+      try {
+        const [orders, sellers] = await Promise.all([
+          sb("orders?select=*&order=created_at.desc"),
+          sb("sellers?select=id,phone")
+        ]);
+        const phoneById = Object.fromEntries((sellers || []).map(s => [s.id, s.phone]));
+        if (!orders.length) return (box.innerHTML = "<div class='muted'>Hakuna oda bado.</div>");
+
+        box.innerHTML = orders.map(o => {
+          const sellerPhone = phoneById[o.seller_id] || o.seller_phone || "";
+          const waPhone = formatTzPhoneForWa(sellerPhone);
+          const contactHtml = o.accepted && sellerPhone
+            ? `<div class="msg" style="margin-top:8px;"><strong>Muuzaji amekubali oda!</strong> Simu: <strong>${sellerPhone}</strong>
+                <div class="row" style="margin-top:8px;">
+                  <a class="btn-green" style="text-decoration:none;" href="tel:${sellerPhone}">Piga Simu</a>
+                  ${waPhone ? `<a class="btn-light" style="text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Habari, nimeweka oda ${o.id} kwenye KukuDirect.`)}">WhatsApp</a>` : ""}
+                </div></div>`
+            : `<div class="muted" style="margin-top:6px;">Namba ya muuzaji itaonekana akishakubali oda.</div>`;
+
+          return `
+            <div class="item">
+              <div class="row"><strong>${o.id} · ${o.bird_type} (${o.qty})</strong><span class="${statusBadgeClass(o.status)}">${o.status}</span></div>
+              <div class="muted">Muuzaji: ${o.seller_name} (${o.area}) · TZS ${Number(o.total_amount).toLocaleString()}</div>
+              ${contactHtml}
+              ${!o.accepted ? `<div style="margin-top:8px;"><button class="btn-green" type="button" onclick="acceptOrder('${o.id}')">Accept Oda</button></div>` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div class="msg">Hitilafu: ${e.message}</div>`;
+      }
+    }
+
+    async function acceptOrder(orderId) {
+      await sb(`orders?id=eq.${encodeURIComponent(orderId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ accepted: true, status: "Imekubaliwa" })
+      });
+      loadOrders();
+      if (adminUnlocked) refreshAdminAll();
+    }
+
+    async function refreshAdminAll() {
+      try {
+        const [sellers, orders] = await Promise.all([
+          sb("sellers?select=*&order=created_at.desc"),
+          sb("orders?select=*&order=created_at.desc")
+        ]);
+        const phoneById = Object.fromEntries((sellers || []).map(s => [s.id, s.phone]));
+        document.getElementById("stOrders").textContent = orders.length;
+        document.getElementById("stSales").textContent = "TZS " + orders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0).toLocaleString();
+        document.getElementById("stComm").textContent = "TZS " + orders.reduce((s, o) => s + (Number(o.commission_amount) || 0), 0).toLocaleString();
+        document.getElementById("stSellers").textContent = `${sellers.filter(s => s.status === "pending").length} / ${sellers.filter(s => s.status === "approved").length}`;
+
+        document.getElementById("pendingSellersList").innerHTML = sellers.filter(s => s.status === "pending").map(sellerRowHtml).join("") || "<div class='muted'>Hakuna.</div>";
+        document.getElementById("sellersList").innerHTML = sellers.map(sellerRowHtml).join("") || "<div class='muted'>Hakuna.</div>";
+        document.getElementById("adminOrdersList").innerHTML = orders.map(o => `
+          <div class="item">
+            <div class="row"><strong>${o.id} · ${o.bird_type} (${o.qty})</strong><span class="${statusBadgeClass(o.status)}">${o.status}</span></div>
+            <div class="muted">Mteja: ${o.buyer_phone || "-"} · Muuzaji: ${o.seller_name} (${phoneById[o.seller_id] || "-"})</div>
+            <div class="row" style="margin-top:8px;">
+              <button class="btn-green" type="button" onclick="setOrderStatus('${o.id}','Imekubaliwa',true)">Kubali</button>
+              <button class="btn-light" type="button" onclick="setOrderStatus('${o.id}','Imekamilika',true)">Kamilisha</button>
+              <button class="btn-amber" type="button" onclick="setOrderStatus('${o.id}','Imeghairiwa',false)">Ghairi</button>
+            </div>
+          </div>
+        `).join("") || "<div class='muted'>Hakuna.</div>";
+      } catch (e) {
+        alert("Hitilafu Admin: " + e.message);
+      }
+    }
+
+    function sellerRowHtml(s) {
+      return `
+        <div class="item">
+          <div class="row">
+            <div><strong>${s.name}</strong> <span class="${statusBadgeClass(s.status)}">${s.status}</span><div class="muted">${s.region} - ${s.area} · ${s.phone || "-"}</div></div>
+            <div class="row">
+              ${s.status !== "approved" ? `<button class="btn-green" type="button" onclick="setSellerStatus('${s.id}','approved')">Approve</button>` : ""}
+              ${s.status !== "suspended" ? `<button class="btn-amber" type="button" onclick="setSellerStatus('${s.id}','suspended')">Suspend</button>` : ""}
+              <button class="btn-light" type="button" onclick="deleteSeller('${s.id}')">Futa</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function setSellerStatus(id, status) {
+      await sb(`sellers?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      refreshAdminAll();
+    }
+
+    async function deleteSeller(id) {
+      await sb(`sellers?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+      refreshAdminAll();
+    }
+
+    async function setOrderStatus(id, status, accepted) {
+      await sb(`orders?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status, accepted }) });
+      refreshAdminAll();
+      loadOrders();
+    }
+
+    if (window.location.hash === "#admin") {
+      closeRoleGate();
+      applyRoleNav("buyer");
+      switchTab("admin", null);
+    } else {
+      openRoleGate();
+      applyRoleNav("buyer");
+    }
+  </script>
+</body>
+</html>
